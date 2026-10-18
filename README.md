@@ -17,6 +17,7 @@
 **세계 지도**
 - 대륙·바다·산맥·강·기후에 따른 생물군계를 가진 세계를 만듭니다. 강은 수원에서 바다까지 흐르고, 해안은 물결선으로 그린 손그림 지도처럼 그려집니다.
 - 네 가지 보기: **지형 · 정치 · 문화 · 행정 구역**. 그리는 방식은 셋 — **컬러**, 오래된 지도책 같은 **세피아**, 인쇄용 **흑백**.
+- 행정 구역 보기는 구역마다 그 나라의 색을 밝기만 달리해 칠해서, 나라가 어떤 구역들로 이뤄졌는지 한눈에 보입니다.
 - 확대·이동, 지도만 크게 보기, 범례와 도시 목록.
 
 **500년의 역사**
@@ -25,6 +26,7 @@
 
 **도시 도면**
 - 지도 위 도시를 누르면 그 도시만의 중세 도면이 열립니다. 성벽·성문·성채·구역·시장·강과 다리·항구·성 밖 마을까지, 도시가 선 자리(강가, 바닷가, 산, 숲)에 맞춰 그려집니다.
+- 도시의 크기에 따라 틀이 다릅니다. 작은 촌락은 담 없이 마을 광장과 본당 교회만, 마을은 목책으로, 큰 도시는 성벽과 대성당으로 그립니다. 습지·사막·툰드라 같은 땅도 기호로 그려집니다.
 - 도면의 길은 세계 지도에서 실제로 이어진 이웃 도시 방향으로 나갑니다.
 
 **이름과 언어**
@@ -60,6 +62,7 @@ A **fantasy world map generator** for novelists and tabletop game masters. One c
 **World map**
 - Continents, seas, mountain ranges, rivers and climate-driven biomes. Rivers run from source to sea, and the coast is drawn with ripple lines like a hand-drawn atlas.
 - Four views: **Terrain · Political · Culture · Provinces**, drawn in one of three styles — **Colour**, **Sepia** like an old atlas, or a black-and-white **Ink** map for print.
+- The provinces view paints each province in its realm's colour, in a lighter or darker step, so a realm reads as the provinces it is made of.
 - Zoom and pan, a map-only view, a key and a town list.
 
 **500 years of history**
@@ -68,6 +71,7 @@ A **fantasy world map generator** for novelists and tabletop game masters. One c
 
 **Town plans**
 - Click a town on the map for its own medieval plan: walls, gates, castle, wards, market, river and bridges, harbour and suburbs, shaped by where the town stands (river, coast, mountains, forest).
+- A plan fits the town's size: a hamlet has no wall, only a village green and a parish church; a village has a palisade; a town has walls and a cathedral. Marshes, deserts and tundra are drawn with their own marks.
 - A plan's roads leave toward the neighbouring towns they actually lead to on the world map.
 
 **Names and languages**
