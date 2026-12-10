@@ -33,12 +33,18 @@ describe("makeFold", () => {
   });
 
   // A button is not a heading. The panels this replaces were an <h2> and an <h3>, and a reader
-  // moving by headings must still find them — at the level they had.
-  it("keeps the heading the title used to be", () => {
+  // moving by headings must still find them — at the level they had. A heading role INSIDE the
+  // button was no use: a button's children are presentational, so the browser dropped the role and
+  // the accessibility tree showed an empty heading (2026-12-11 QA). The heading holds the button
+  // instead, as the WAI-ARIA accordion pattern has it.
+  it("keeps the heading the title used to be, around its button", () => {
     const f = makeFold({ title: "Chronicle", open: true, level: 3 });
-    const h = f.head.querySelector(".fold-title")!;
-    expect(h.getAttribute("role")).toBe("heading");
-    expect(h.getAttribute("aria-level")).toBe("3");
+    const h = f.head.parentElement!;
+    expect(h.tagName).toBe("H3");
+    expect(h.parentElement).toBe(f.section);
+    expect(h.textContent).toContain("Chronicle");
+    expect(f.head.querySelector("[role=heading]")).toBeNull();
+    expect(makeFold({ title: "Cities", open: true }).head.parentElement!.tagName).toBe("H2");
   });
 
   // Folded, the head is all that is left of the section. "Cities" alone does not say there are

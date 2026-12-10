@@ -42,12 +42,15 @@ export function makeFold(opts: FoldOpts): Fold {
   head.type = "button";
   head.className = "fold-head";
 
-  // A <button> may only contain phrasing content, so the heading is a role rather than an <h2>.
-  // Losing the heading outright would take these panels off the list a screen reader navigates by.
+  // The heading holds the button (the WAI-ARIA accordion pattern). Losing the heading would take these
+  // panels off the list a screen reader navigates by — and a heading role on a span INSIDE the button
+  // did lose it: a button's children are presentational, so the browser dropped the role and showed an
+  // empty heading (2026-12-11). The <hN> is restyled to nothing in theme.css (`.fold-heading`).
+  const heading = document.createElement(`h${Math.min(6, Math.max(1, opts.level ?? 2))}`);
+  heading.className = "fold-heading";
+  heading.appendChild(head);
   const title = document.createElement("span");
   title.className = "fold-title";
-  title.setAttribute("role", "heading");
-  title.setAttribute("aria-level", String(opts.level ?? 2));
   title.textContent = opts.title;
   head.appendChild(title);
 
@@ -65,7 +68,7 @@ export function makeFold(opts: FoldOpts): Fold {
 
   const body = document.createElement("div");
   body.className = "fold-body";
-  section.append(head, body);
+  section.append(heading, body);
 
   let open = opts.open;
   let foldable = true;

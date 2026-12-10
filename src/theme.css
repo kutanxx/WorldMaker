@@ -972,6 +972,9 @@ svg.city .wall-seg, svg.city .wall-seg-inner, svg.city .tower, svg.city .gate { 
 /* A section that folds away: the town list, the chronicle, and (where the map cannot carry one)
    the key. The head IS the title, so the way to close a section is where the way to open it was. */
 .fold { border: 0; }
+/* The <h2>/<h3> around the head is there for a screen reader only (fold.ts): it takes no room and no
+   type of its own, so the head lays out exactly as it did when it was the section's first child. */
+.fold-heading { margin: 0; padding: 0; font: inherit; letter-spacing: inherit; }
 .fold-head {
   display: flex; align-items: center; gap: 8px; width: 100%;
   font: inherit; font-size: 13px; font-variant: small-caps; letter-spacing: 0.08em;
@@ -987,7 +990,7 @@ svg.city .wall-seg, svg.city .wall-seg-inner, svg.city .tower, svg.city .gate { 
    the only thing on the head that says the head opens */
 .fold-mark { font-size: 16px; line-height: 1; }
 .fold-mark::before { content: "\25be"; display: inline-block; transition: transform .12s; } /* ▾ */
-.fold:not(.is-open) > .fold-head .fold-mark::before { transform: rotate(-90deg); }
+.fold:not(.is-open) > .fold-heading > .fold-head .fold-mark::before { transform: rotate(-90deg); }
 .fold-body { display: none; }
 .fold.is-open > .fold-body { display: block; }
 /* A wide window shows these outright, and a head that cannot fold anything is a heading, not a
