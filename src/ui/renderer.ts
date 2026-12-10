@@ -1,5 +1,3 @@
-import type { World } from "../types/world";
-import type { CityLayout } from "../engine/city";
 import { dcos, dsin } from "../engine/dmath";
 import { BIOME_COLORS, GRASSLAND } from "../engine/biome";
 import { over } from "./colour";
@@ -255,9 +253,4 @@ export function mapFrame(w: number, h: number, paper: string = PARCHMENT): SVGEl
     g.appendChild(svgEl("rect", { class: "frame-corner", x, y, width: 4, height: 4, fill: INK }));
   }
   return g;
-}
-
-export interface Renderer {
-  renderWorld(world: World): SVGSVGElement;
-  renderCity(layout: CityLayout): SVGSVGElement;
 }

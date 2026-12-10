@@ -117,7 +117,8 @@ export function generateWards(
   // a finished Voronoi takes with it the ground inside the wall that the same cell covered, and a
   // tiling that has no holes acquires one: measured over twelve seeds the wards covered a median
   // 87.8% of the walled area, a tenth of towns under 65%, the worst 32%. Worse, the cells left
-  // beside the hole are crescents clipped by the rim, and insetConvex cannot hold its four units in
+  // beside the hole are crescents clipped by the rim, and the mitred inset of the time (insetConvex,
+  // since removed) could not hold its four units in
   // a crescent (measured 0.64), so buildings crept onto the street. Drop the site first and the
   // survivors tile the whole town between them.
   const sites = shape && shape.length >= 3

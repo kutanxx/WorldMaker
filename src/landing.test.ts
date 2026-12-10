@@ -23,7 +23,7 @@ describe("redirectTarget", () => {
 });
 
 describe("renderChooser", () => {
-  it("renders two choice cards linking to map.html and play.html", () => {
+  it("renders the choice card linking to map.html, and none to a deleted game page", () => {
     const root = document.createElement("div");
     renderChooser(root);
     const hrefs = Array.from(root.querySelectorAll("a.choice-card")).map((a) => a.getAttribute("href"));

@@ -201,7 +201,7 @@ describe("block-centric streets", () => {
         for (const r of streets) minClear = Math.min(minClear, segDist(v, r[0] as [number, number], r[1] as [number, number]));
       }
       // was ~0.05 with the radial inset — roads painted over buildings. Threshold relaxed slightly
-      // from 1.2 → 1.1: the insetConvex final bowtie/degenerate guard (see geometry.ts) now falls
+      // from 1.2 → 1.1: the old mitred inset's (insetConvex, since removed) bowtie/degenerate guard fell
       // back to the radial inset for a handful of wards where the mitered+nudged offset would
       // otherwise self-intersect, which trades a little clearance for guaranteed non-bowtie buildings.
       expect(minClear).toBeGreaterThan(1.1);

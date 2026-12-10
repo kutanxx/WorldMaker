@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { signedArea, area, centroid, bbox, perimeter, pointInPolygon } from "./geometry";
-import { convexHull, clipToConvex, splitByLine, insetPolygon, insetConvex, insetEdges } from "./geometry";
+import { signedArea, area, centroid, bbox, pointInPolygon } from "./geometry";
+import { convexHull, clipToConvex, splitByLine, insetPolygon, insetEdges } from "./geometry";
 import { pointSegDist, segmentsIntersect, polysOverlap, polygonSelfIntersects } from "./geometry";
 import type { Polygon } from "./geometry";
 
@@ -36,9 +36,8 @@ describe("geometry measures", () => {
     expect(c[0]).toBeCloseTo(5, 6);
     expect(c[1]).toBeCloseTo(5, 6);
   });
-  it("computes bbox and perimeter", () => {
+  it("computes bbox", () => {
     expect(bbox(square)).toEqual({ minX: 0, minY: 0, maxX: 10, maxY: 10 });
-    expect(perimeter(square)).toBeCloseTo(40, 6);
   });
   it("tests point in polygon", () => {
     expect(pointInPolygon([5, 5], square)).toBe(true);
@@ -77,47 +76,9 @@ describe("geometry ops", () => {
     const outer = insetPolygon(sq, -2);
     expect(area(outer)).toBeGreaterThan(100);
   });
-  it("insetConvex offsets every edge uniformly inward (not a radial shrink)", () => {
-    const rect: Polygon = [[0, 0], [20, 0], [20, 4], [0, 4]]; // radial inset would be very non-uniform here
-    const inner = insetConvex(rect, 1);
-    const xs = inner.map((p) => p[0]), ys = inner.map((p) => p[1]);
-    expect(Math.min(...xs)).toBeCloseTo(1, 4);
-    expect(Math.max(...xs)).toBeCloseTo(19, 4);
-    expect(Math.min(...ys)).toBeCloseTo(1, 4);
-    expect(Math.max(...ys)).toBeCloseTo(3, 4);
-  });
   it("polygonSelfIntersects detects a bowtie and passes a simple quad", () => {
     expect(polygonSelfIntersects([[0,0],[10,0],[0,10],[10,10]])).toBe(true);   // classic bowtie
     expect(polygonSelfIntersects([[0,0],[10,0],[10,10],[0,10]])).toBe(false);  // simple square
-  });
-  // The contract is the DISTANCE, not merely "some polygon back". The fallback used to be the
-  // radial inset, which pulls each vertex a fixed step toward the centroid and so hands back a
-  // shape far closer to the far edge than asked: over 4,641 city wards the mitred path came out at
-  // a median of exactly 4.00 for a request of 4, and the 16% that fell back at 1.89 — which is how
-  // buildings ended up half under the street drawn along their own block edge. It now returns
-  // either a simple polygon that really is d clear of the original, or nothing at all when no such
-  // polygon exists.
-  it("insetConvex returns a polygon that is genuinely d clear of the original, or nothing", () => {
-    const clearance = (inner: Polygon, outer: Polygon) => {
-      let worst = Infinity;
-      for (const v of inner) for (let i = 0; i < outer.length; i++) {
-        worst = Math.min(worst, pointSegDist(v, outer[i], outer[(i + 1) % outer.length]));
-      }
-      return worst;
-    };
-    const box: Polygon = [[0,0],[40,0],[40,30],[0,30]];
-    const inner = insetConvex(box, 4);
-    expect(polygonSelfIntersects(inner)).toBe(false);
-    expect(clearance(inner, box)).toBeGreaterThanOrEqual(4 - 1e-6);
-
-    // a thin sliver where an edge-offset pinches: nowhere in a 2-unit-thick shape is 4 clear of it
-    const sliver: Polygon = [[0,0],[30,0],[30,1.5],[15,2],[0,1.5]];
-    expect(insetConvex(sliver, 4).length).toBe(0);
-    // ...but the same sliver has room for a small inset, and that one must hold its distance
-    const thin = insetConvex(sliver, 0.5);
-    expect(polygonSelfIntersects(thin)).toBe(false);
-    expect(thin.length).toBeGreaterThanOrEqual(3);
-    expect(clearance(thin, sliver)).toBeGreaterThanOrEqual(0.5 - 1e-6);
   });
 });
 
@@ -136,9 +97,9 @@ describe("insetEdges — the exact offset of a convex polygon", () => {
     const b = bbox(insetEdges(square, [0, 3, 0, 1]));
     expect([b.minX, b.minY, b.maxX, b.maxY].map((v) => +v.toFixed(9))).toEqual([1, 0, 7, 10]);
   });
-  // A deep offset swallows the short edges of a Voronoi ward. `insetConvex` mitres each corner from
-  // its own two edges, finds the result flipped, and falls back to a shrink that does not keep its
-  // distance: on this castle ward (Luor, seed 6) an 18-unit offset came back 5.2 from the ward's
+  // A deep offset swallows the short edges of a Voronoi ward. A mitred inset (the one this replaced)
+  // works each corner from its own two edges, finds the result flipped, and falls back to a shrink
+  // that does not keep its distance: on this castle ward (Luor, seed 6) an 18-unit offset came back 5.2 from the ward's
   // edge — which put a great seat's enceinte 3.9 from its curtain, asked for 8 — and at 20 and 22
   // it came back empty although the ward has that much room.
   it("keeps its distance where a deep offset swallows the short edges", () => {

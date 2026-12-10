@@ -1,7 +1,6 @@
 import { dhypot } from "./dmath";
 export type Point = [number, number];
 export type Polygon = Point[];
-export type Segment = [Point, Point];
 export type Polyline = Point[];
 
 export function signedArea(p: Polygon): number {
@@ -46,16 +45,6 @@ export function bbox(p: Polygon): { minX: number; minY: number; maxX: number; ma
     if (y > maxY) maxY = y;
   }
   return { minX, minY, maxX, maxY };
-}
-
-export function perimeter(p: Polygon): number {
-  let s = 0;
-  for (let i = 0; i < p.length; i++) {
-    const [x1, y1] = p[i];
-    const [x2, y2] = p[(i + 1) % p.length];
-    s += dhypot(x2 - x1, y2 - y1);
-  }
-  return s;
 }
 
 export function pointInPolygon(pt: Point, poly: Polygon): boolean {
@@ -216,102 +205,14 @@ export function insetPolygon(poly: Polygon, d: number): Polygon {
   });
 }
 
-// true edge-normal inward offset for a CONVEX polygon: move each edge inward by d along its
-// inward normal, then re-intersect consecutive offset edges. Falls back to the radial
-// insetPolygon if the result degenerates (tiny/collapsed ward). Ward polygons are convex
-// (Voronoi cell clipped to a disc), so this gives a uniform street gap unlike the radial shrink.
-export function insetConvex(poly: Polygon, d: number): Polygon {
-  // strip duplicate/near-duplicate consecutive vertices (e.g. a closed ring whose last point
-  // repeats the first, as clipToConvex can emit) — a zero-length edge has no normal, which
-  // otherwise forces the radial insetPolygon fallback for the WHOLE ward below.
-  const clean: Polygon = [];
-  for (let i = 0; i < poly.length; i++) {
-    const p = poly[i];
-    const prev = clean[clean.length - 1];
-    if (!prev || dhypot(p[0] - prev[0], p[1] - prev[1]) > 1e-6) clean.push(p);
-  }
-  if (clean.length > 1) {
-    const first = clean[0], last = clean[clean.length - 1];
-    if (dhypot(first[0] - last[0], first[1] - last[1]) < 1e-6) clean.pop();
-  }
-  poly = clean;
-  const n = poly.length;
-  if (n < 3) return poly;
-  const c = centroid(poly);
-  const lineOf = (a: Point, b: Point): { p: Point; dir: Point } | null => {
-    let ex = b[0] - a[0], ey = b[1] - a[1];
-    const L = dhypot(ex, ey);
-    if (L < 1e-9) return null;
-    ex /= L; ey /= L;
-    let nx = -ey, ny = ex;
-    const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-    if ((c[0] - mx) * nx + (c[1] - my) * ny < 0) { nx = -nx; ny = -ny; } // point inward
-    return { p: [a[0] + nx * d, a[1] + ny * d], dir: [ex, ey] };
-  };
-  const lines: ({ p: Point; dir: Point } | null)[] = [];
-  for (let i = 0; i < n; i++) lines.push(lineOf(poly[i], poly[(i + 1) % n]));
-  const intersect = (l1: { p: Point; dir: Point }, l2: { p: Point; dir: Point }): Point | null => {
-    const denom = l1.dir[0] * l2.dir[1] - l1.dir[1] * l2.dir[0];
-    if (Math.abs(denom) < 1e-9) return null;
-    const t = ((l2.p[0] - l1.p[0]) * l2.dir[1] - (l2.p[1] - l1.p[1]) * l2.dir[0]) / denom;
-    return [l1.p[0] + l1.dir[0] * t, l1.p[1] + l1.dir[1] * t];
-  };
-  const out: Polygon = [];
-  for (let i = 0; i < n; i++) {
-    const l1 = lines[(i - 1 + n) % n], l2 = lines[i];
-    if (!l1 || !l2) return insetPolygon(poly, d);
-    const pt = intersect(l1, l2);
-    if (!pt) return insetPolygon(poly, d);
-    out.push(pt);
-  }
-  // degenerate guard: collapsed/flipped polygon → radial fallback
-  if (out.length < 3 || Math.abs(area(out)) < 1 || !pointInPolygon(centroid(out), poly)) return insetPolygon(poly, d);
-  // pinch guard: at a vertex whose two source edges are short/near-collinear (or where the ward
-  // is simply narrow across a "waist"), the mitered offset vertex sits a full d away from its OWN
-  // two source edges yet can land much closer than d to some OTHER edge across the pinch — a
-  // corner-only defect, not a whole-ward one. Nudge just that vertex further toward the centroid
-  // until it clears every edge by d (capped so it can't cross past the centroid), instead of
-  // discarding the correct edge-offset for the rest of the ward's vertices.
-  for (let i = 0; i < n; i++) {
-    let p = out[i];
-    for (let guard = 0; guard < 8; guard++) {
-      let worst = Infinity;
-      for (let j = 0; j < n; j++) worst = Math.min(worst, pointSegDist(p, poly[j], poly[(j + 1) % n]));
-      if (worst >= d - 1e-6) break;
-      const dx = c[0] - p[0], dy = c[1] - p[1];
-      const len = dhypot(dx, dy);
-      if (len < 1e-6) break;
-      const step = Math.min(len, (d - worst) + 0.25);
-      p = [p[0] + (dx / len) * step, p[1] + (dy / len) * step];
-    }
-    out[i] = p;
-  }
-  // final safety: a mitered/nudged offset can self-intersect on pinch corners — never return a
-  // bowtie/degenerate polygon (it would corrupt the building lots).
-  //
-  // The fallback used to be the radial inset, which does not deliver the distance it is asked for:
-  // it pulls each vertex a fixed step toward the centroid, so a long thin ward ends up with a
-  // vertex far closer to the opposite edge than d. Measured over 4,641 wards, the mitred path came
-  // out at a median of exactly 4.00 against a request of 4, and the 16% that fell back came out at
-  // 1.89 — which is what let buildings sit half under the street drawn along their block's edge.
-  // Shrinking the whole ward toward its centroid instead cannot bowtie (a convex polygon scaled
-  // about an interior point stays convex) and the scale is searched for, so the distance is met by
-  // construction. A ward too narrow to hold anything at d returns nothing, which is the honest
-  // answer: there is no room to build there.
-  if (out.length < 3 || Math.abs(area(out)) < 1 || polygonSelfIntersects(out) || !pointInPolygon(centroid(out), poly)) {
-    return shrinkToClear(poly, d);
-  }
-  return out;
-}
-
 /**
  * The exact inward offset of a CONVEX polygon: every edge moved in by its own distance (one number
  * for all of them, or one per edge, in the polygon's order), as the intersection of the half-planes
  * those edges now bound. Where an offset swallows a short edge whole, that edge simply stops
- * bounding anything — which is what `insetConvex`'s mitring cannot see, and why it falls back to a
- * shrink toward the centroid whose sides are no longer parallel to the edges they came from
- * (measured: a castle's curtain and enceinte, asked to stand 8 apart, came out 3.9 apart on one
- * side). Empty when nothing is that far inside.
+ * bounding anything — which a corner-by-corner mitre cannot see (the mitred inset this replaced fell
+ * back to a shrink toward the centroid whose sides were no longer parallel to the edges they came
+ * from: a castle's curtain and enceinte, asked to stand 8 apart, came out 3.9 apart on one side).
+ * Empty when nothing is that far inside.
  */
 export function insetEdges(poly: Polygon, d: number | number[]): Polygon {
   const n = poly.length;
@@ -341,21 +242,4 @@ export function insetEdges(poly: Polygon, d: number | number[]): Polygon {
     if (out.length < 3) return [];
   }
   return Math.abs(area(out)) < 1e-6 ? [] : out;
-}
-
-function shrinkToClear(poly: Polygon, d: number): Polygon {
-  const c = centroid(poly);
-  const at = (t: number): Polygon => poly.map((v) => [c[0] + (v[0] - c[0]) * t, c[1] + (v[1] - c[1]) * t] as Point);
-  const clearance = (t: number): number => {
-    let worst = Infinity;
-    for (const v of at(t)) for (let i = 0; i < poly.length; i++) {
-      worst = Math.min(worst, pointSegDist(v, poly[i], poly[(i + 1) % poly.length]));
-    }
-    return worst;
-  };
-  if (clearance(0) < d) return [];   // nowhere in this ward is d clear of its own edges
-  let lo = 0, hi = 1;
-  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (clearance(m) >= d) lo = m; else hi = m; }
-  const out = at(lo);
-  return Math.abs(area(out)) < 1 ? [] : out;
 }

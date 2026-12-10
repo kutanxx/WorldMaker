@@ -75,16 +75,6 @@ export function biomeName(lang: Lang, bm: number): string {
   return (lang === "ko" ? BIOME_KO[bm] : BIOME_NAMES[bm]) ?? "";
 }
 
-// The chronicle panel's own chrome. The chronicle's LINES are assembled by `eventText.ts`, not
-// here — these two interpolate a number, which is why they are functions and not `UI` keys.
-export function chronicleTitle(lang: Lang, years: number): string {
-  return lang === "ko" ? `연대기 (0–${years}년)` : `Chronicle (Years 0–${years})`;
-}
-// matches the gazetteer's century headers: "100년대" / "100s"
-export function eraLabel(lang: Lang, startYear: number): string {
-  return lang === "ko" ? `${startYear}년대` : `${startYear}s`;
-}
-
 // UI chrome strings, keyed for both languages
 export const UI: Record<Lang, Record<string, string>> = {
   en: {
@@ -128,7 +118,7 @@ export const UI: Record<Lang, Record<string, string>> = {
     compassN: "N", langToggle: "한국어", homeLabel: "Home",
     legendTerrain: "Terrain", legendRealms: "Realms", legendCultures: "Cultures", legendDistricts: "Districts", legendPlate: "Key", gateTo: "Gate to {towns}",
     roadTo: "to {towns}",
-    legendToggle: "Key", legendShow: "Show the key", legendHide: "Hide the key",
+    legendToggle: "Key",
     moreToggle: "More", lessToggle: "Less", moreShow: "More controls", moreHide: "Fewer controls",
     zoomIn: "Zoom in", zoomOut: "Zoom out", zoomReset: "Reset view", play: "Play", pause: "Pause", timelineYear: "Year",
     focusEnter: "Map only", focusExit: "Leave", focusEnterHint: "Show only the map (Esc to return)", focusExitHint: "Back to the page (Esc)",
@@ -200,7 +190,7 @@ export const UI: Record<Lang, Record<string, string>> = {
     compassN: "북", langToggle: "EN", homeLabel: "홈",
     legendTerrain: "지형", legendRealms: "나라", legendCultures: "문화", legendDistricts: "구역", legendPlate: "범례", gateTo: "{towns} 방면 성문",
     roadTo: "{towns} 방면",
-    legendToggle: "범례", legendShow: "범례 펼치기", legendHide: "범례 접기",
+    legendToggle: "범례",
     moreToggle: "더 보기", lessToggle: "접기", moreShow: "컨트롤 더 보기", moreHide: "컨트롤 접기",
     zoomIn: "확대", zoomOut: "축소", zoomReset: "전체 보기", play: "재생", pause: "일시정지", timelineYear: "연도",
     focusEnter: "지도만", focusExit: "닫기", focusEnterHint: "지도만 크게 보기 (Esc로 돌아오기)", focusExitHint: "원래 화면으로 (Esc)",
