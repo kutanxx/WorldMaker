@@ -1,6 +1,6 @@
 import { sign } from "./icons";
 
-// Structural source type: Version A's History and play mode's SimState both satisfy it.
+// Structural source type: all the timeline needs of a History is the year of each snapshot.
 export interface TimelineSource {
   snapshots: { year: number }[];
 }
@@ -80,7 +80,12 @@ export function createTimeline(
   let timer: ReturnType<typeof setTimeout> | null = null;
   let index = 0;
 
-  const readout = (i: number) => { year.textContent = formatYear(history.snapshots[i].year); };
+  // the slider steps by frame (0–50 for 500 years): without a value text a screen reader says "50"
+  const readout = (i: number) => {
+    const words = formatYear(history.snapshots[i].year);
+    year.textContent = words;
+    slider.setAttribute("aria-valuetext", words);
+  };
 
   function apply(i: number, fromSlider = false): void {
     index = Math.max(0, Math.min(max, i));

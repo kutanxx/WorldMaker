@@ -34,6 +34,22 @@ describe("createTimeline", () => {
     expect(slider(createTimeline(fakeHistory(3), () => {}, undefined, { play: "Play", pause: "Pause", year: "Year" })).getAttribute("aria-label")).toBe("Year");
   });
 
+  // The slider steps by FRAME (0–50 for 500 years), so a screen reader announced "50" at year 500.
+  // It has to say the year the readout shows, wherever the thumb is moved from.
+  it("tells a screen reader the year, not the frame index", () => {
+    const t = createTimeline(fakeHistory(6), () => {});
+    const slider = t.element.querySelector("input") as HTMLInputElement;
+    expect(slider.getAttribute("aria-valuetext")).toBe("0년");
+    slider.value = "3";
+    slider.dispatchEvent(new Event("input"));
+    expect(slider.getAttribute("aria-valuetext")).toBe("30년");
+    t.setIndex(5);
+    expect(slider.getAttribute("aria-valuetext")).toBe("50년");
+    const en = createTimeline(fakeHistory(3), () => {}, (y) => `Year ${y}`, { play: "Play", pause: "Pause", year: "Year" });
+    en.setIndex(2);
+    expect((en.element.querySelector("input") as HTMLInputElement).getAttribute("aria-valuetext")).toBe("Year 20");
+  });
+
   it("play advances the index each step and stops at the last frame", () => {
     const seen: number[] = [];
     const t = createTimeline(fakeHistory(4), (i) => seen.push(i));
