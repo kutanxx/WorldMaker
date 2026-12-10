@@ -44,5 +44,5 @@ describe("the world map's print file", () => {
     } finally {
       root.remove();
     }
-  }, 20000);
+  });
 });

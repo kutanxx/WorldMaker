@@ -38,5 +38,5 @@ describe("a world the reader names is kept for them", () => {
     editor().dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
     await tick();
     expect(readRecent(), "a world with no names left stayed on the list").toEqual([]);
-  }, 30000);
+  });
 });

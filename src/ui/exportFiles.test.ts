@@ -42,7 +42,7 @@ describe("a file being written", () => {
     await new Promise((r) => setTimeout(r, 30));
     expect(saved, "pressed three times, written more than once").toEqual(["Sodend.png"]);
     expect(group.getAttribute("aria-busy"), "still busy after the file was written").not.toBe("true");
-  }, 20000);
+  });
 });
 
 // Every map file was world.png / world.svg / world.json, so a second world's file came down as
@@ -63,7 +63,7 @@ describe("a file is named for what it holds", () => {
     expect(await press(button, "SVG")).toBe("소덴드.svg");
     expect(await press(button, "JSON")).toBe("소덴드.json");
     expect(await press(button, "안내서")).toBe("소덴드.md");
-  }, 20000);
+  });
 
   it("says the view, the year and the ink when they are not the map's first", async () => {
     const { root, button } = open("ko");
@@ -74,7 +74,7 @@ describe("a file is named for what it holds", () => {
     expect(await press(button, "PNG")).toBe("소덴드_정치_250년.png");
     (root.querySelector(".ink-toggle") as HTMLButtonElement).click();
     expect(await press(button, "SVG")).toBe("소덴드_정치_250년_흑백.svg");
-  }, 20000);
+  });
 
   // ...and the sepia (sepiaStyle.ts, 2026-10-16), the third of the styles. Its own test: a third file in the
   // one above took it to 19.9 of its 20 s locally, and CI, slower, failed the suite on it (2026-10-16).
@@ -86,18 +86,18 @@ describe("a file is named for what it holds", () => {
     slider.dispatchEvent(new Event("input", { bubbles: true }));
     (root.querySelector(".sepia-toggle") as HTMLButtonElement).click();
     expect(await press(button, "SVG")).toBe("소덴드_정치_250년_세피아.svg");
-  }, 20000);
+  });
 
   it("names a town's plate for its town and its world", async () => {
     const { app, button } = open("ko");
     app.openCity(1);
     expect(await press(button, "PNG")).toBe("소덴드_카아그.png");
-  }, 20000);
+  });
 
   it("names it in English for an English reader", async () => {
     const { button } = open("en");
     expect(await press(button, "PNG")).toBe("Sodend.png");
-  }, 20000);
+  });
 });
 
 // On a town's plate the PNG and SVG are the plate, and the JSON was still the world's data — one bar,

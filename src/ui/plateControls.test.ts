@@ -38,5 +38,5 @@ describe("a plate's road names and its zoom buttons", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 });

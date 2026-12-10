@@ -69,7 +69,7 @@ describe("the reader's names", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 
   it("renames a town where its name stands, and keeps the name in the link", async () => {
     location.hash = encodeParams(params).slice(1);
@@ -122,7 +122,7 @@ describe("the reader's names", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 
   it("renames a town from its plate's title, and the world keeps it", async () => {
     location.hash = encodeParams(params).slice(1);
@@ -150,7 +150,7 @@ describe("the reader's names", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 
   // Korean is typed through an input method, and its last syllable is still being put together when Enter
   // is pressed: that Enter finishes the syllable, and the name is kept once it is written — not before.
@@ -176,7 +176,7 @@ describe("the reader's names", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 
   // The keys the map's names carry are for renaming on the screen; a downloaded map is as it was.
   it("leaves what each name names out of a downloaded map", async () => {
@@ -200,7 +200,7 @@ describe("the reader's names", () => {
       URL.createObjectURL = orig; URL.revokeObjectURL = revoke; HTMLAnchorElement.prototype.click = click;
       root.remove();
     }
-  }, 30000);
+  });
 
   // A plate keeps room across its top for its town's name, measured from the name (city.ts, the title's
   // tablet). Laid out under the reader's name, a renamed town's hamlets and fields would move: the plan
@@ -226,7 +226,7 @@ describe("the reader's names", () => {
     const renamed = await plan(encodeParams(params).slice(1) + "&names=" + encodeNames({ [`t${town}`]: "Q".repeat(40) }));
     expect(was.length).toBeGreaterThan(1000);
     expect(renamed === was, "the plan moved under the new name").toBe(true);
-  }, 30000);
+  });
 
   it("starts a new world with its own names", async () => {
     location.hash = encodeParams(params).slice(1) + "&names=" + encodeNames(book);
@@ -245,5 +245,5 @@ describe("the reader's names", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 });

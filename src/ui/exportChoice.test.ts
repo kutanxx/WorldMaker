@@ -42,7 +42,7 @@ describe("exporting what is on the screen", () => {
     await until(() => drawn.length > 0);
     expect(root.querySelector(".export-choice"), "asked a question with nothing to choose").toBeNull();
     expect(drawn[0].svg.getAttribute("viewBox")).toBe("0 0 1000 700");
-  }, 20000);
+  });
 
   it("asks, when zoomed in, whether to write the whole map or the part on screen", async () => {
     const { root } = open();
@@ -58,7 +58,7 @@ describe("exporting what is on the screen", () => {
     expect(document.activeElement, "the question takes the keyboard").toBe(items[0]);
     // the map's chips stand in the corner the menu drops onto: they step aside while it is open (item 19)
     expect(root.classList.contains("export-choosing"), "the chips are not told to step aside").toBe(true);
-  }, 20000);
+  });
 
   it("writes the part on screen, at the print size, set on its own page", async () => {
     const { root, map } = open();
@@ -73,7 +73,7 @@ describe("exporting what is on the screen", () => {
     numbers(file.svg.getAttribute("viewBox")).forEach((v, i) => expect(v, `viewBox ${i}`).toBeCloseTo(onScreen[i], 1));
     expect([file.width, file.height]).toEqual([3000, 2100]);
     expect(file.svg.querySelector(":scope > .page-furniture"), "the key and the compass left behind").not.toBeNull();
-  }, 20000);
+  });
 
   it("writes the whole map when that is what the reader picks, zoomed or not", async () => {
     const { root } = open();
@@ -84,7 +84,7 @@ describe("exporting what is on the screen", () => {
     expect(drawn[0].svg.getAttribute("viewBox")).toBe("0 0 1000 700");
     expect(drawn[0].svg.querySelector(".page-furniture")).toBeNull();
     expect([drawn[0].width, drawn[0].height]).toEqual([3000, 2100]);
-  }, 20000);
+  });
 
   it("writes the part on screen as an SVG too", async () => {
     const { root, map } = open();
@@ -96,7 +96,7 @@ describe("exporting what is on the screen", () => {
     expect(saved[0].name).toMatch(/\.svg$/);
     const box = numbers(/viewBox="([^"]+)"/.exec(await text(saved[0].blob))![1]);
     box.forEach((v, i) => expect(v, `viewBox ${i}`).toBeCloseTo(onScreen[i], 1));
-  }, 20000);
+  });
 
   it("closes on Escape, writes nothing, and gives the keyboard back to the button", async () => {
     const { root } = open();
@@ -110,7 +110,7 @@ describe("exporting what is on the screen", () => {
     expect(drawn.length + saved.length).toBe(0);
     expect(document.activeElement).toBe(png);
     expect(root.classList.contains("export-choosing"), "the chips are still hidden after the menu closed").toBe(false);
-  }, 20000);
+  });
 
   it("closes when the reader clicks elsewhere", async () => {
     const { root } = open();
@@ -119,7 +119,7 @@ describe("exporting what is on the screen", () => {
     document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
     expect(root.querySelector(".export-choice")).toBeNull();
     expect(drawn.length).toBe(0);
-  }, 20000);
+  });
 
   // A region is framed by zooming, then drawn the way it is wanted — in ink for the book, or as the realms
   // stood — and written. Every one of those switches redrew the map at rest, so the region framed was lost
@@ -136,7 +136,7 @@ describe("exporting what is on the screen", () => {
     (root.querySelector(".lang-toggle") as HTMLButtonElement).click();
     expect(map().getAttribute("viewBox"), "the language").toBe(framed);
     (root.querySelector(".lang-toggle") as HTMLButtonElement).click();
-  }, 20000);
+  });
 
   it("does not ask on a town's plate — a plate is written whole, as it always was", async () => {
     const { root, app } = open();
@@ -148,5 +148,5 @@ describe("exporting what is on the screen", () => {
     await until(() => drawn.some((d) => d.svg.classList.contains("city")));
     expect(root.querySelector(".export-choice")).toBeNull();
     expect(drawn.some((d) => d.svg.classList.contains("city")), "the plate never written").toBe(true);
-  }, 20000);
+  });
 });

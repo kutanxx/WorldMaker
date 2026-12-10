@@ -25,5 +25,5 @@ describe("the key beside the map", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 });

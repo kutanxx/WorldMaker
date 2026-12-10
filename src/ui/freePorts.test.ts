@@ -37,5 +37,5 @@ describe("a free port on the map", () => {
     } finally {
       root.remove();
     }
-  }, 30000);
+  });
 });

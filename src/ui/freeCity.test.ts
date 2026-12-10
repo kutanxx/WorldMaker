@@ -67,5 +67,5 @@ describe("a free city is on the map it is standing on", () => {
     root.remove();
     // the whole app, mounted and drawn three times (terrain, political, the last year) with the ground's
     // drawn marks (some 6,700 of them a map) — jsdom needs more than its default five seconds under a full run
-  }, 20_000);
+  });
 });

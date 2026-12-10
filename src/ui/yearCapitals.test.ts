@@ -120,5 +120,5 @@ describe("the capitals are the year's capitals", () => {
     const seats = seatsIn(history.snapshots[last].year);
     const expected = new Set(world.cities.filter((c) => seats.has(c.cell)).map((c) => c.id));
     expect([...stars].sort((a, b) => a - b)).toEqual([...expected].sort((a, b) => a - b));
-  }, 20000);
+  });
 });

@@ -385,7 +385,7 @@ describe("the front page's picture is the map as it opens", () => {
     expect(ofMap(".marker-hit", "data-city").size, "the map draws no town — nothing compared").toBeGreaterThan(5);
     app.remove();
     location.hash = "";
-  }, 20000);
+  });
 
   it("sets its names as the map does at rest: none over another, none past the frame", () => {
     // jsdom has no layout: a name's box is estimated from where it stands and how big it is set — a

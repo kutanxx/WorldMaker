@@ -369,7 +369,7 @@ describe("export follows the screen", () => {
     }
     // (the whole app drawn in ink at several years and written to a file: 10-12 s alone in jsdom, and past 20
     // under a full run's load — 2026-10-12, the same before and after that day's last change)
-  }, 40000);
+  });
 
   // The map as an old atlas (sepiaStyle.ts, 2026-10-16): a third way of drawing the same map, chosen in one
   // group of three with the colour map and the ink one, and kept through the scrubber.
@@ -414,7 +414,7 @@ describe("export follows the screen", () => {
     } finally {
       root.remove();
     }
-  }, 40000);
+  });
 
   it("writes the city a reader is looking at, not the world behind it", async () => {
     const root = document.createElement("div");
