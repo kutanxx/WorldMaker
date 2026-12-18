@@ -1,0 +1,116 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>review driver</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e8dcc0}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block}</style>
+</head><body>
+<script>
+// Design-review driver (2026-10-15): opens index.html or map.html in a full-window iframe and drives it
+// into a state before headless Edge screenshots the window. Query: page=index|map, hash=seed=1[&city=N],
+// lang=ko|en, state=a,b,c (political|culture|province|ink|play|year250|settings|zoom|export|copy|focus|
+// rename|more|list|key|scroll:N), touch=1 (rewrite the pointer queries, as harness memory describes),
+// hint=off (close the first-visit hint), recent=1 (seed the front page's recent list), measure=1 (write
+// MEASURE{json}END into the body for --dump-dom).
+const q = new URLSearchParams(location.search);
+const page = q.get('page') || 'map';
+const hash = q.get('hash') || 'seed=1';
+const lang = q.get('lang') || 'ko';
+const state = (q.get('state') || '').split(',').filter(Boolean);
+const touch = q.get('touch') === '1';
+for (const k of Object.keys(localStorage)) if (k.startsWith('wm:')) localStorage.removeItem(k);
+localStorage.setItem('wm:lang', lang);
+if (q.get('hint') === 'off') localStorage.setItem('wm:hint', 'off');
+if (q.get('recent') === '1') {
+  const now = Date.now();
+  localStorage.setItem('wm:recent:v1', JSON.stringify([
+    { key: 'seed=1', url: 'map.html#seed=1&names=eyJ3IjoiQXZhbG9uIn0', name: lang === 'ko' ? '아발론' : 'Avalon', count: 3, at: now - 3600e3 },
+    { key: 'seed=12', url: 'map.html#seed=12', name: lang === 'ko' ? '북쪽 바다의 땅' : 'Lands of the North Sea', count: 1, at: now - 86400e3 * 2 },
+  ]));
+}
+const f = document.createElement('iframe');
+f.src = (page === 'index' ? '/index.html' : '/map.html#' + hash);
+// A phone-sized frame inside a wider window: headless Edge on Windows will not make a window narrower
+// than ~490px (measured 2026-10-15: --window-size=390 gave innerWidth 492), so w/h size the frame itself.
+if (q.get('w')) { f.style.width = q.get('w') + 'px'; f.style.height = (q.get('h') || '844') + 'px'; }
+document.body.appendChild(f);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const log = [];
+f.addEventListener('load', async () => {
+  const w = f.contentWindow, d = f.contentDocument;
+  if (touch) {
+    const st = [...d.querySelectorAll('style')].find((s) => (s.getAttribute('data-vite-dev-id') || '').includes('theme.css'));
+    if (st) st.textContent = st.textContent.replaceAll('(pointer: coarse)', '(min-width: 0px)').replaceAll('(pointer: fine)', '(max-width: 0px)');
+    else log.push('no theme style');
+    w.dispatchEvent(new Event('resize'));
+  }
+  await sleep(500);
+  const click = (sel) => { const el = d.querySelector(sel); if (el) el.click(); else log.push('no ' + sel); };
+  for (const s of state) {
+    if (s === 'political') click('.view-toggle button:nth-child(2)');
+    else if (s === 'culture') click('.view-toggle button:nth-child(3)');
+    else if (s === 'province') click('.view-toggle button:nth-child(4)');
+    else if (s === 'ink') click('.ink-toggle');
+    else if (s === 'sepia') click('.sepia-toggle');
+    else if (s === 'play') click('.timeline-play');
+    else if (s.startsWith('year')) {
+      const sl = d.querySelector('.timeline-slider');
+      if (sl) {
+        const frac = Number(s.slice(4)) / 500;
+        sl.value = String(Math.round(Number(sl.max) * frac));
+        sl.dispatchEvent(new Event('input', { bubbles: true }));
+        sl.dispatchEvent(new Event('change', { bubbles: true }));
+      } else log.push('no slider');
+    }
+    else if (s === 'settings') { const a = d.querySelector('details.advanced'); if (a) a.open = true; else log.push('no settings'); }
+    else if (s === 'zoom') {
+      const svg = d.querySelector('.map-frame svg');
+      if (svg) {
+        const r = svg.getBoundingClientRect();
+        for (let i = 0; i < 3; i++) svg.dispatchEvent(new w.WheelEvent('wheel', { deltaY: -250, clientX: r.left + r.width * 0.55, clientY: r.top + r.height * 0.5, bubbles: true, cancelable: true }));
+      } else log.push('no svg');
+    }
+    else if (s === 'export') click('.export-group > button:nth-of-type(2)');
+    else if (s === 'copy') click('.copy-link');
+    else if (s === 'focus') click('.focus-toggle');
+    else if (s === 'rename') {
+      click('.rename-toggle');
+      await sleep(200);
+      const name = d.querySelector('svg .nation-label[data-name]') || d.querySelector('svg text[data-name]');
+      if (name) name.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true })); else log.push('no name');
+    }
+    else if (s === 'more') click('.more-toggle');
+    else if (s === 'list') click('.city-list .fold-head');
+    else if (s === 'key') click('.legend-fold .fold-head');
+    else if (s.startsWith('scroll:')) w.scrollTo(0, Number(s.slice(7)));
+    else log.push('unknown ' + s);
+    await sleep(400);
+  }
+  await sleep(300);
+  if (q.get('measure') === '1') {
+    const rect = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
+    const vis = (el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none'; };
+    const texts = [...d.querySelectorAll('.map-frame svg text')].filter(vis);
+    const sizes = texts.map((t) => { const b = t.getBoundingClientRect(); const fs = parseFloat(getComputedStyle(t).fontSize); return { fs: +(b.height ? fs : 0).toFixed(1), cls: t.getAttribute('class') || '', txt: (t.textContent || '').slice(0, 20), r: [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)] }; });
+    const boxes = sizes.map((s) => s.r);
+    let overlaps = 0; const pairs = [];
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      if (a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3]) { overlaps++; if (pairs.length < 12) pairs.push([sizes[i].txt, sizes[j].txt]); }
+    }
+    const svgEl = d.querySelector('.map-frame svg');
+    const fsHist = {}; for (const s of sizes) { const k = Math.round(s.fs); fsHist[k] = (fsHist[k] || 0) + 1; }
+    const focusables = [...d.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"]), summary')].filter((el) => !el.disabled && vis(el));
+    const bar = d.querySelector('.controls');
+    const barRows = bar ? new Set([...bar.children].filter(vis).map((c) => Math.round(c.getBoundingClientRect().top))).size : 0;
+    const out = {
+      inner: [w.innerWidth, w.innerHeight], docH: d.documentElement.scrollHeight, scrollY: w.scrollY,
+      bar: rect(bar), barRows, map: rect(svgEl), side: rect(d.querySelector('.map-side')), stage: rect(d.querySelector('.stage')),
+      timeline: rect(d.querySelector('.timeline')), caption: rect(d.querySelector('.chronicle-caption')), advanced: rect(d.querySelector('.advanced')),
+      labels: sizes.length, overlaps, pairs, fsHist, minFs: Math.min(...sizes.map((s) => s.fs)),
+      focusables: focusables.length, focusOrder: focusables.slice(0, 40).map((el) => (el.className && String(el.className).split(' ')[0]) || el.tagName.toLowerCase()),
+      title: d.title, lang: d.documentElement.lang, log,
+    };
+    document.body.insertAdjacentHTML('beforeend', '<pre id="measure">MEASURE' + JSON.stringify(out) + 'END</pre>');
+  }
+  document.title = 'ready ' + log.join(';');
+});
+</script></body></html>

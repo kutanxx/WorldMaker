@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>floor census</title>
+<link rel="stylesheet" href="/src/theme.css">
+<style>#holder { position: absolute; left: -20000px; top: 0; } #holder svg { display: block; height: auto; }</style>
+</head><body>
+<div id="holder"></div>
+<pre id="out"></pre>
+<script type="module">
+// The desktop label floor's cost (design review 2026-10-15, item 10): worlds 1..12 drawn at the widths a
+// 1440x900 (950px) and a 1366x650 (593px) window give the map, the page's own label passes run with the
+// floor at 8 / 10 / 11px and the zoom at 1 / 2 / 2.6, and the names left on screen counted by class.
+import { generateWorld } from '/src/engine/world.ts';
+import { DEFAULT_PARAMS } from '/src/types/world.ts';
+import { renderWorld } from '/src/ui/svgWorldRenderer.ts';
+import { applyLabelScale, applyMarkerScale } from '/src/ui/labelScale.ts';
+import { deconflictLabels } from '/src/ui/deconflict.ts';
+import { floorScaleCaption } from '/src/ui/scaleBar.ts';
+const q = new URLSearchParams(location.search);
+const seeds = (q.get('seeds') || '1,2,3,4,5,6,7,8,9,10,11,12').split(',').map(Number);
+const widths = (q.get('widths') || '950,593').split(',').map(Number);
+const floors = (q.get('floors') || '8,10,11').split(',').map(Number);
+const zooms = (q.get('zooms') || '1,2,2.6').split(',').map(Number);
+const holder = document.getElementById('holder');
+const CLASSES = ['region-land', 'region-sea', 'city-capital', 'city-town', 'river-label'];
+const res = { seeds, widths, floors, zooms, rows: [] };
+const vis = (el) => el.style.visibility !== 'hidden';
+await new Promise((r) => setTimeout(r, 300));
+for (const seed of seeds) {
+  const { world } = generateWorld({ ...DEFAULT_PARAMS, seed });
+  const svg = renderWorld(world, 'terrain', [], 'ko', new Set());
+  holder.replaceChildren(svg);
+  for (const w of widths) {
+    svg.style.width = w + 'px';
+    for (const floor of floors) {
+      for (const z of zooms) {
+        floorScaleCaption(svg, floor);
+        applyLabelScale(svg, z, { minPx: floor });
+        applyMarkerScale(svg, z);
+        deconflictLabels(svg, z, { clear: [] });
+        const row = { seed, w, floor, z, shown: {}, total: {}, minPx: null };
+        let minPx = Infinity;
+        for (const c of CLASSES) {
+          const all = [...svg.querySelectorAll('.' + c)];
+          const on = all.filter(vis);
+          row.total[c] = all.length; row.shown[c] = on.length;
+          for (const t of on) minPx = Math.min(minPx, Number(t.getAttribute('font-size')) * (w / 1000) * z);
+        }
+        row.minPx = +minPx.toFixed(2);
+        res.rows.push(row);
+      }
+    }
+  }
+}
+window.__res = res;
+document.getElementById('out').textContent = JSON.stringify(res);
+document.title = 'ready';
+</script></body></html>

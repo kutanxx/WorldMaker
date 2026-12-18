@@ -1,0 +1,11 @@
+# Standing rule: research, self-critique, then propose
+
+> Exported on 2026-12-19 from the working notes the project kept while it was built with Claude Code, so the work survives a fresh machine and can be continued by any agent. Read `AGENTS.md` at the repo root first. Hashes, bundle names and counts are as of the date in each entry; re-measure before relying on one.
+
+Before designing or building any new WorldMaker feature, follow this order: **(1) research** (web/reference — how do comparable games/tools solve this), **(2) self-feedback** (critique your own proposal against that research), **(3) THEN ask the user / present the direction.** Do not jump straight from a diagnosis to a feature proposal off raw reasoning.
+
+**Why:** The user has requested this repeatedly across the project — e.g. mountain-cities/harbor were built "research + self-feedback before building" (`docs/agent/project-notes.md`); extramural suburbs kept the viewBox as a "KEY DECISION (from self-feedback)"; commit `d333626` was a whole "Self-feedback batch" (bot-matrix balance diagnosis before retuning). On 2026-07-07 the user caught me proposing a play-mode "performance feedback indicator" with NO research and NO self-critique, and confirmed this should be a standing rule.
+
+**How to apply:** When the user asks "what should we build / what's your recommendation" for a new feature, don't answer with a bare proposal. Run WebSearch/reference research first, write a short self-critique of the candidate direction, then bring the refined options to the user. In the map-generator era the same rule reads "measure before you fix, and look at how a sibling screen already solved it" (`docs/agent/backlog.md` ▶▶): on 2026-09-13 the first proposal for the plate's key (reflow it into 2–3 columns) was beaten by the world map's own side column, found only by checking the sibling before building.
+
+**Still the rule (2026-10-08):** offered "research first" as an option for a new feature (a recent-worlds list), the user picked it; a background research agent (how comparable tools keep work, what goes wrong) + my own case against + a mock IMAGE of the real page with the block put in → they chose the minimal version in one tap. Research → critique → mock → ask is the shape that works here.

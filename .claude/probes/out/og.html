@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #ece0c2; font-family: 'EB Garamond', Georgia, serif; color: #2a2118; }
+  .card { position: absolute; inset: 0; display: flex; align-items: center; gap: 30px; padding: 0 34px; box-sizing: border-box;
+          background: radial-gradient(ellipse at 30% 40%, #f6efdd 0%, #ece0c2 70%); }
+  .map { flex: 0 0 760px; height: 532px; border: 1px solid #b7a071; border-radius: 6px; overflow: hidden; background: #f6efdd;
+         box-shadow: 0 2px 10px rgba(60,47,28,.25); }
+  .map svg { display: block; width: 760px; height: 532px; }
+  .words { flex: 1; }
+  .name { font-family: 'Cinzel', serif; font-weight: 600; font-size: 44px; letter-spacing: .1em; margin: 0 0 14px; color: #3c2f1c; }
+  .line { font-size: 23px; line-height: 1.45; margin: 0 0 22px; color: #3c2f1c; }
+  ul { list-style: none; padding: 0; margin: 0; font-size: 19px; line-height: 1.75; color: #4a3f2c; }
+  li::before { content: "◆ "; color: #b7975a; font-size: 13px; vertical-align: 2px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="map" id="map"></div>
+  <div class="words">
+    <p class="name">WorldMaker</p>
+    <p class="line">소설과 TRPG를 위한<br />판타지 세계 지도</p>
+    <ul>
+      <li>누를 때마다 새 세계</li>
+      <li>500년의 역사와 연대기</li>
+      <li>읍마다 도시 도면</li>
+      <li>이름 바꾸기 · 흑백 인쇄</li>
+    </ul>
+  </div>
+</div>
+<script type="module">
+  import "/src/theme.css";
+  import { generateWorld } from "/src/engine/world.ts";
+  import { simulateHistory } from "/src/engine/history.ts";
+  import { renderWorld } from "/src/ui/svgWorldRenderer.ts";
+  import { deconflictLabels } from "/src/ui/deconflict.ts";
+  import { applyLabelScale, applyMarkerScale } from "/src/ui/labelScale.ts";
+  import { floorScaleCaption } from "/src/ui/scaleBar.ts";
+  import { DEFAULT_PARAMS } from "/src/types/world.ts";
+  const params = { ...DEFAULT_PARAMS, seed: 1 };
+  const { world } = generateWorld(params);
+  const history = simulateHistory(world, params.seed);
+  const year = history.snapshots[0].year;
+  const unfounded = new Set(history.cityFoundings.filter((f) => f.year > year).map((f) => f.cityId));
+  const svg = renderWorld(world, "terrain", history.economicZones.map((z) => z.cell), "ko", unfounded);
+  svg.querySelector(".legend")?.remove();
+  document.getElementById("map").appendChild(svg);
+  await document.fonts.ready;
+  floorScaleCaption(svg, 9);
+  applyLabelScale(svg, 1, { minPx: 9 });
+  applyMarkerScale(svg, 1);
+  deconflictLabels(svg, 1);
+  document.body.dataset.ready = "1";
+</script>
+</body>
+</html>

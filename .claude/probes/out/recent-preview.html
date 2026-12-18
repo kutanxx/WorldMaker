@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>시안 — 최근에 연 세계</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=EB+Garamond:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  /* the proposed block, drawn in the front page's own parchment and inks */
+  .recent { max-width: 560px; margin: 16px auto 0; padding: 0 16px; }
+  .recent-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 2px 6px; }
+  .recent-head h2 { font-family: 'EB Garamond', Georgia, serif; font-size: 15px; font-weight: 600; margin: 0; color: #3c2f1c; }
+  .recent-head button { font-size: 12px; padding: 2px 8px; background: none; border: 1px solid transparent; color: #6b5a3f; }
+  .recent ul { list-style: none; margin: 0; padding: 0; border: 1px solid #cbb784; border-radius: 6px; background: #f6efdd; overflow: hidden; }
+  .recent li { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 12px; border-top: 1px solid #e3d5ae; }
+  .recent li:first-child { border-top: none; }
+  .recent li a { flex: 1; color: #2a2118; text-decoration: none; font-size: 15px; font-weight: 600; }
+  .recent li .meta { font-size: 12.5px; color: #6b5a3f; }
+  .recent li button { font-size: 12px; padding: 2px 8px; background: none; border: 1px solid transparent; color: #6b5a3f; }
+  .recent-note { margin: 6px 2px 0; font-size: 12px; color: #6b5d42; }
+  .tag { position: fixed; top: 10px; left: 10px; background: #7a5a2f; color: #f6efdd; font: 600 13px 'EB Garamond', serif; padding: 4px 10px; border-radius: 4px; z-index: 99; }
+</style>
+</head>
+<body>
+<div class="tag">시안 — 실제 첫 화면 + 제안하는 목록</div>
+<div id="landing"></div>
+<script type="module">
+  import "/src/landing.ts";
+  // the real front page draws itself into #landing; the proposed block goes under its name row
+  const block = document.createElement("section");
+  block.className = "recent";
+  block.innerHTML = `
+    <div class="recent-head"><h2>최근에 이름을 붙인 세계</h2><button type="button">목록 지우기</button></div>
+    <ul>
+      <li><a href="#">아발론</a><span class="meta">이름 12개 · 오늘</span><button type="button" title="목록에서 빼기 (세계는 링크로 남습니다)">✕</button></li>
+      <li><a href="#">소덴드</a><span class="meta">이름 4개 · 어제</span><button type="button" title="목록에서 빼기">✕</button></li>
+      <li><a href="#">켄보르</a><span class="meta">이름 1개 · 3일 전</span><button type="button" title="목록에서 빼기">✕</button></li>
+    </ul>
+    <p class="recent-note">이 브라우저에만 저장돼요 — 브라우저가 지우면 사라지니, 오래 둘 세계는 링크를 복사해 두세요.</p>`;
+  const place = () => {
+    const after = document.querySelector(".landing-name");
+    if (after) { after.after(block); return; }
+    requestAnimationFrame(place);
+  };
+  place();
+</script>
+</body>
+</html>

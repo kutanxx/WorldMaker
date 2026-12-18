@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>plate parts</title>
+<style>body{font:14px/1.3 Consolas,monospace;margin:10px;background:#fff;color:#000} .grid{columns:3}</style></head>
+<body><h1 id="h" style="font-size:16px">computing…</h1><div id="out" class="grid"></div>
+<script type="module">
+// world 1's first plate, part by part: each top-level part of the layout hashed (full precision and to 1e-2)
+import { generateWorld } from "/src/engine/world.ts";
+import { DEFAULT_PARAMS } from "/src/types/world.ts";
+import { generateCityLayout, cityContext } from "/src/engine/city.ts";
+const fnv = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0; return h.toString(16).padStart(8, "0"); };
+const r2 = (_k, v) => (typeof v === "number" && !Number.isInteger(v) ? Math.round(v * 100) / 100 : v);
+const { world } = generateWorld({ ...DEFAULT_PARAMS, seed: 1 });
+const ctx = cityContext(world.cities[0]);
+const L = generateCityLayout(ctx, 1);
+const lines = [`ctx ${fnv(JSON.stringify(ctx))} ${fnv(JSON.stringify(ctx, r2))}`];
+for (const k of Object.keys(L)) lines.push(`${k} ${fnv(JSON.stringify(L[k]))} ${fnv(JSON.stringify(L[k], r2))}`);
+lines.push(`sin ${Math.sin(1e6).toPrecision(17)} pow ${Math.pow(1.1, 0.7).toPrecision(17)} atan2 ${Math.atan2(0.3, 0.7).toPrecision(17)}`);
+document.getElementById("h").textContent = navigator.userAgent.match(/(Firefox|Edg|Chrome)\/[\d.]+/)?.[0] ?? "?";
+for (const l of lines) { const d = document.createElement("div"); d.textContent = l; document.getElementById("out").appendChild(d); }
+</script></body></html>

@@ -1,0 +1,11 @@
+const fs = require("fs"); const SP = process.argv[2];
+const a = JSON.parse(fs.readFileSync(SP + "/ph_head.json")), b = JSON.parse(fs.readFileSync(SP + "/ph_new.json"));
+const moved = Object.keys(b).filter((k) => a[k].h !== b[k].h);
+const archCh = moved.filter((k) => a[k].arch !== b[k].arch).map((k) => `${k} ${a[k].arch}->${b[k].arch}`);
+const castleCh = moved.filter((k) => a[k].castle !== b[k].castle).map((k) => `${k} castle ${a[k].castle}->${b[k].castle}`);
+console.log(`plates ${Object.keys(b).length}, moved ${moved.length}`);
+console.log("archetype changed:", archCh.length, archCh.join(", "));
+console.log("castle changed:", castleCh.length, castleCh.join(", "));
+const s1 = moved.filter((k) => k.startsWith("1:")).length, s12 = moved.filter((k) => k.startsWith("12:")).length;
+console.log(`seed 1 moved ${s1}, seed 12 moved ${s12}`);
+console.log("moved:", moved.join(" "));

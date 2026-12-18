@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>icons</title>
+<link rel="stylesheet" href="/src/theme.css">
+<style>
+  body { padding: 24px; }
+  .row { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .cell { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: #6b5a3f; }
+  .big svg { width: 64px; height: 64px; }
+  .bar { display: flex; gap: 8px; align-items: center; }
+  .bar button { display: inline-flex; align-items: center; gap: 6px; }
+  .bar button.primary { background: #7a5a2f; color: #f6efdd; border-color: #5f4522; }
+</style></head><body>
+<div id="big" class="row big"></div>
+<div id="small" class="row"></div>
+<div class="bar" id="bar"></div>
+<div class="bar" id="old" style="margin-top:12px"></div>
+<script type="module">
+  import { icon, sign, ICON_NAMES } from '/src/ui/icons.ts';
+  for (const [holder, size] of [[document.getElementById('big'), 64], [document.getElementById('small'), 15]]) {
+    for (const n of ICON_NAMES) {
+      const c = document.createElement('div'); c.className = 'cell';
+      c.appendChild(icon(n, size));
+      const l = document.createElement('span'); l.textContent = n; c.appendChild(l);
+      holder.appendChild(c);
+    }
+  }
+  const bar = document.getElementById('bar');
+  const mk = (name, words, cls) => { const b = document.createElement('button'); if (cls) b.className = cls; sign(b, name, words); bar.appendChild(b); };
+  mk('home'); mk('die', '새 세계', 'primary'); mk('download'); mk('link'); mk('book', '세계 안내서'); mk('pencil', '이름 바꾸기'); mk('play'); mk('pause'); mk('close', '닫기'); mk('back', '지도로 돌아가기');
+  const old = document.getElementById('old');
+  for (const t of ['🏠', '🎲 새 세계', '⬇', '📜 세계 안내서', '✎ 이름 바꾸기', '▶', '⏸', '✕ 닫기', '← 지도로 돌아가기']) { const b = document.createElement('button'); b.textContent = t; old.appendChild(b); }
+</script></body></html>

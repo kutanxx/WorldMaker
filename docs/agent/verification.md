@@ -1,9 +1,6 @@
 # Verification: what a measurement can and cannot tell you
 
-> Exported on 2026-12-19 from the working notes the project kept while it was built with Claude Code.
-> Read `AGENTS.md` at the repo root first. Hashes, bundle names and counts are as of the date in each entry; re-measure before relying on one.
-
-> Written for Claude Code's tools (an in-app browser pane, headless Edge/Firefox, a Bash tool on Windows). The traps in a measurement apply to any tool; the tool names may not.
+> Exported on 2026-12-19 from the working notes the project kept while it was built with Claude Code, so the work survives a fresh machine and can be continued by any agent. Read `AGENTS.md` at the repo root first. Hashes, bundle names and counts are as of the date in each entry; re-measure before relying on one.
 
 Everything below was measured in this project, not assumed. First written 2026-09-11; consolidated
 2026-09-23 (duplicates merged); extended by every session since, last 2026-10-08.
@@ -219,7 +216,7 @@ production build (`worldmaker-preview`, 4173) against live, never dev against li
 - **A red CI run with no failed test is a dead worker, and the job log is not readable without the user's sign-in** (2026-10-16): the REST logs endpoint is 403 and the web UI asks to sign in, but check-run ANNOTATIONS are public, so the workflow now runs vitest with `--reporter=github-actions` — a failed test becomes an annotation. Reproduce the runner locally with `CI=true npx -y -p node@20 -c "node ./node_modules/vitest/vitest.mjs run --minWorkers=1 --maxWorkers=2"`; measure retention with `HEAP_GC=1 … --logHeapUsage` and trace it with a heap snapshot + `.claude/probes/heap-retainers.mjs` (probes README). The three retainers found — app.ts's window listeners, pending rAF callbacks (jsdom's frames never come while a test runs), nwsapi's per-selector first-result cache — are all fixed or emptied now; a test file that opens many pages still needs `app.destroy()` after each (app.test registers its pages). Four hypotheses were wrong first (a 20 s budget, Node 20 APIs, line endings, a README test): the snapshot was the only thing that told the truth.
 - **A mock from real data is a driver variant** (`out/mock-landing.html`, `out/mock-province.html`): load the page in the iframe, inject a `<style>` or a `<script type="module">` INTO the iframe document. ⚠ The module runs in the iframe's realm: it must say `document`, not the driver's own `d` — the first run threw silently and shot the unchanged view; check with the pane (`f.contentDocument`) before trusting a mock shot.
 - **The pane's screenshots time out when the app window is behind another** — happened 3 times this session; the DOM reads still work, and headless Edge + `out/crop.html` (3x crops) is the reliable way to LOOK (`list-icons-crops.txt`).
-- **Chrome's auto-scrollbar on a flex item** (legendSheet GOTCHA in `project-notes.md`): measure `offsetWidth − clientWidth` (gutter 15px here) and `scrollHeight` vs `clientHeight` — a scrollbar with scrollHeight == clientHeight is the "stuck" one.
+- **Chrome's auto-scrollbar on a flex item** (legendSheet GOTCHA in `docs/agent/project-notes.md`): measure `offsetWidth − clientWidth` (gutter 15px here) and `scrollHeight` vs `clientHeight` — a scrollbar with scrollHeight == clientHeight is the "stuck" one.
 
 ## The design-review shooting rig (2026-10-15)
 

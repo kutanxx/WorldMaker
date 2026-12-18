@@ -1,0 +1,55 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mock province</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e8dcc0}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block}</style>
+</head><body>
+<script>
+// A mock of the province view tinted by REALM (2026-10-15, design review item 9): each province takes its
+// realm's colour in a lightness step of its own, so the view reads as realms made of provinces instead of
+// a patchwork of random pastels; names only on the larger provinces. ?seed=1&lang=ko&labels=24
+const q = new URLSearchParams(location.search);
+const seed = Number(q.get('seed') || 1), lang = q.get('lang') || 'ko', keep = Number(q.get('labels') || 24);
+for (const k of Object.keys(localStorage)) if (k.startsWith('wm:')) localStorage.removeItem(k);
+localStorage.setItem('wm:lang', lang); localStorage.setItem('wm:hint', 'off');
+const f = document.createElement('iframe');
+f.src = '/map.html#seed=' + seed;
+document.body.appendChild(f);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+f.addEventListener('load', async () => {
+  const d = f.contentDocument;
+  await sleep(500);
+  d.querySelector('.view-toggle button:nth-child(4)').click();
+  await sleep(600);
+  const s = d.createElement('script');
+  s.type = 'module';
+  s.textContent = `
+    import { generateWorld } from '/src/engine/world.ts';
+    import { simulateHistory } from '/src/engine/history.ts';
+    import { provinceOwners } from '/src/ui/provinceLayer.ts';
+    import { nationColor } from '/src/ui/nationPalette.ts';
+    import { DEFAULT_PARAMS } from '/src/types/world.ts';
+    const { world } = generateWorld({ ...DEFAULT_PARAMS, seed: ${seed} });
+    const history = simulateHistory(world, ${seed});
+    const owners = provinceOwners(world.provinceOf, world.provinces, history.snapshots[0].owner);
+    const hsl = (hex) => { const n = parseInt(hex.slice(1), 16); const r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b); const l = (max + min) / 2; let h = 0, s = 0;
+      if (max !== min) { const dd = max - min; s = l > 0.5 ? dd / (2 - max - min) : dd / (max + min);
+        h = max === r ? (g - b) / dd + (g < b ? 6 : 0) : max === g ? (b - r) / dd + 2 : (r - g) / dd + 4; h *= 60; }
+      return [h, s * 100, l * 100]; };
+    // a step of its own among its realm's provinces: by id, so neighbours mostly differ (a mock, not the rule)
+    const STEPS = [0, 9, -8, 5, -4];
+    const seen = new Map();
+    for (const p of document.querySelectorAll('.province-fill')) {
+      const id = Number(p.getAttribute('data-province')); const o = owners[id];
+      let fill;
+      if (o < 0) fill = 'hsl(40, 15%, 78%)';
+      else { const k = seen.get(o) ?? 0; seen.set(o, k + 1); const [h, s, l] = hsl(nationColor(o)); fill = 'hsl(' + h.toFixed(0) + ', ' + Math.max(25, s * 0.8).toFixed(0) + '%, ' + Math.min(85, Math.max(45, l + 12 + STEPS[k % STEPS.length])).toFixed(0) + '%)'; }
+      p.setAttribute('fill', fill); p.setAttribute('fill-opacity', '0.62');
+    }
+    const labels = [...document.querySelectorAll('.province-label')];
+    labels.forEach((t, i) => { if (i >= ${keep}) t.style.display = 'none'; });
+    document.title = 'ready';
+  `;
+  d.body.appendChild(s);
+});
+</script></body></html>

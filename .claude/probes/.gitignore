@@ -1,0 +1,13 @@
+# Probe sources and the small hand-written pages are kept; what the probes produce is not.
+rev/
+out/*
+!out/*.html
+!out/*.css
+!out/mock-measure.js
+!out/mathdiff.js
+out/region-preview.html
+out/ink-preview-static.html
+out/plate-ink-preview.html
+out/rename-demo.html
+out/sea-routes-preview.html
+out/road-timeline-preview.html

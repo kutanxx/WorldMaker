@@ -1,0 +1,13 @@
+/* MOCK: the laptop layout — title folds into the bar, the bar is one row, the map takes the height */
+@media (min-width: 901px) {
+  html body h1.app-title { display: none; }
+  html body #app { --page: max(var(--bar-min, 1160px), calc((100vh - var(--chrome, 290px)) * 10 / 7 + 222px)) !important; padding-top: 12px; }
+  html body .map-with-list {
+    grid-template-columns: min(calc((100vh - var(--chrome, 290px)) * 10 / 7), calc(100% - 222px)) minmax(210px, 1fr) !important;
+  }
+  html body .controls a.home { font-size: 0 !important; padding: 0 10px 0 4px !important; background: none !important; border-color: transparent !important; }
+  html body .controls a.home::after {
+    content: "WorldMaker"; font-family: 'Cinzel', serif; font-weight: 600; font-size: 15px;
+    letter-spacing: .08em; color: #3c2f1c;
+  }
+}

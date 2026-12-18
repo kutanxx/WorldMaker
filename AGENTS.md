@@ -69,18 +69,25 @@ These were measured and closed; the reasons are in `docs/agent/backlog.md` (sect
 - biome "confetti" fragmentation, a minimum town spacing, black-and-white town plans, more named rivers, a one-row toolbar on narrow screens;
 - feature ideas the owner already passed over (travel itineraries, history pinned to places, timeline video, hex grid, trade goods): mention in one line only if asked.
 
+**Reserved for the owner:** playback speed control for ▶ (×1/×2/×4 in `src/ui/timeline.ts`) is the owner's own study task, to build by hand. Do not implement it, even when clearing small backlog items; ask first.
+
 ## Deeper reading (`docs/agent/`)
 
 - `project-notes.md` — architecture and conventions, every rng stream and salt, the feature ledger (each entry names its spec in `docs/superpowers/`), and the long **GOTCHAS** list. Read before rebuilding anything.
 - `verification.md` — how to check work in a browser and in Node, the traps that make a measurement lie, deploy checks. Written for Claude Code's tools; the traps apply to any tool.
-- `backlog.md` (Korean) — how work is done here, the priority list, feature proposals and the owner's choices, and the closed items.
+- `backlog.md` (Korean) — the whole running log: the state at the end of each session, how work is done here, the priority list, feature proposals and the owner's choices, the closed items, and each shipped entry since 2026-10-08 with what was measured and what was rejected.
+- `owner-working-style.md` — the long version of *How the owner works*, with the moments each rule came from.
+- `research-first.md` — the research → self-critique → propose rule and why.
+- `archive-shipped.md`, `archive-games.md` — older history (shipped work to 2026-10-08; the deleted game era). Look things up only.
 
-Local-only helpers (not in git): `.claude/probes/` holds Node probes that census all town plans of worlds 1–12 and an A/B runner (`run.sh`). They exist only on the owner's machine.
+These were exported from Claude Code's private notes on 2026-12-19. From now on the repository is the record: keep *Current state* below and `backlog.md` up to date in git.
+
+`.claude/probes/` holds the Node probes that census every town plan of worlds 1–12, the A/B runner (`run.sh`), the headless-Edge shooting scripts and the mock pages (`out/*.html`); its `README.md` lists each probe, its baseline numbers and how to run it. What the probes produce (`out/`, `rev/`) is not committed.
 
 ## Current state
 
 Update this section at the end of every working session: date, commit, what changed, what is left.
 
-- **2026-12-19** — `main` = `origin/main` = live. Added this file and `docs/agent/` so any agent can continue the work.
+- **2026-12-19** — `main` = `origin/main` = live. Added this file and `docs/agent/` so any agent can continue the work, then put the full working notes and the probe scripts in git too, so nothing lives only on the owner's PC.
 - **2026-12-11** — QA pass and clean-up (233 unused lines removed), two accessibility fixes (the year slider's spoken value; the folding sections' titles are real `<h2>` headings around their buttons), Vite 5 → 8 and Vitest 2 → 5 (`npm audit` 10 → 0, CI on Node 24). 1,589 tests pass. The site was measured unchanged against the previous live build.
 - **Open, none urgent**: jsdom stays at 24 (jsdom 31 needs Node 24.15+, and `vitest.setup.ts` reaches into jsdom 24's nwsapi internals); raise it with the next Node upgrade. Feature candidates and their trade-offs are in `docs/agent/backlog.md` (sections A, D, E).

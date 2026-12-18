@@ -1,0 +1,45 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mock landing</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e8dcc0}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block}</style>
+</head><body>
+<script>
+// A mock of the front page for a short, wide window (2026-10-15, design review item 17): the picture on the
+// left, the three ways in beside it, the recent list under them. ?variant=cols (two columns under 720px
+// tall) | order (one column, today's world before the recent list) ; &lang=ko|en ; &recent=1 seeds the list.
+const q = new URLSearchParams(location.search);
+const variant = q.get('variant') || 'cols';
+const lang = q.get('lang') || 'ko';
+for (const k of Object.keys(localStorage)) if (k.startsWith('wm:')) localStorage.removeItem(k);
+localStorage.setItem('wm:lang', lang);
+if (q.get('recent') === '1') {
+  const now = Date.now();
+  localStorage.setItem('wm:recent:v1', JSON.stringify([
+    { key: 'seed=1', url: 'map.html#seed=1&names=eyJ3IjoiQXZhbG9uIn0', name: lang === 'ko' ? '아발론' : 'Avalon', count: 3, at: now - 3600e3 },
+    { key: 'seed=12', url: 'map.html#seed=12', name: lang === 'ko' ? '북쪽 바다의 땅' : 'Lands of the North Sea', count: 1, at: now - 86400e3 * 2 },
+  ]));
+}
+const COLS = `
+@media (min-width: 1000px) and (max-height: 720px) {
+  #landing { --preview-w: max(300px, min(620px, calc((100svh - 190px) * 10 / 7 + 2px)));
+    display: grid; grid-template-columns: var(--preview-w) 400px; column-gap: 40px; justify-content: center; align-items: start; }
+  .landing-hero { grid-column: 1 / -1; }
+  .landing-preview { grid-column: 1; grid-row: 2 / span 4; max-width: none; margin: 14px 0 0; padding: 0; }
+  .landing { grid-column: 2; grid-row: 2; padding: 14px 0 0; margin: 0; max-width: none; }
+  .choice-card { flex: 1 1 auto; max-width: none; }
+  .landing-name { grid-column: 2; grid-row: 3; margin: 12px 0 0; padding: 0; max-width: none; }
+  .landing-daily { grid-column: 2; grid-row: 4; margin-top: 12px; padding: 0; }
+  .landing-recent { grid-column: 2; grid-row: 5; margin: 12px 0 0; padding: 0; max-width: none; }
+}`;
+const f = document.createElement('iframe');
+f.src = '/index.html';
+document.body.appendChild(f);
+f.addEventListener('load', () => {
+  const d = f.contentDocument;
+  if (variant === 'cols') { const st = d.createElement('style'); st.textContent = COLS; d.head.appendChild(st); }
+  // today's world stands before the list of the worlds the reader named, in both variants
+  const daily = d.querySelector('.landing-daily'), recent = d.querySelector('.landing-recent');
+  if (daily && recent) recent.parentNode.insertBefore(daily, recent);
+  setTimeout(() => { document.title = 'ready'; }, 800);
+});
+</script></body></html>

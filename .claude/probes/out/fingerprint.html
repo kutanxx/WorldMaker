@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>fingerprints</title>
+<style>body{font:15px/1.35 Consolas,monospace;margin:12px;background:#fff;color:#000} h1{font-size:18px;margin:0 0 8px} .grid{columns:3} div{break-inside:avoid}</style></head>
+<body><h1 id="h">computing…</h1><div id="out" class="grid"></div>
+<script type="module">
+// Worlds 1..12 and world 1's plates, fingerprinted in THIS browser's engine — open it in Chrome, Firefox and
+// Safari (through the dev server) and compare the lists, or the one summary code at the top.
+import { generateWorld } from "/src/engine/world.ts";
+import { DEFAULT_PARAMS } from "/src/types/world.ts";
+import { simulateHistory } from "/src/engine/history.ts";
+import { generateCityLayout, cityContext } from "/src/engine/city.ts";
+import { worldFingerprint, plateFingerprint } from "/src/engine/fingerprint.ts";
+const out = document.getElementById("out"), lines = [];
+for (let s = 1; s <= 12; s++) {
+  const { world } = generateWorld({ ...DEFAULT_PARAMS, seed: s });
+  lines.push(`w${s} ${worldFingerprint(world, simulateHistory(world, s))}`);
+  if (s <= 2) for (const c of world.cities) lines.push(`p${s}:${c.id} ${plateFingerprint(generateCityLayout(cityContext(c), s))}`);
+}
+let h = 2166136261; for (const ch of lines.join("|")) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+document.getElementById("h").textContent = `${navigator.userAgent.match(/(Firefox|Edg|Chrome|Safari)\/[\d.]+/)?.[0]} — all ${lines.length}: ${h.toString(16).toUpperCase()}`;
+for (const l of lines) { const d = document.createElement("div"); d.textContent = l; out.appendChild(d); }
+document.title = "done";
+</script></body></html>

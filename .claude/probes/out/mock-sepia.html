@@ -1,0 +1,145 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mock sepia</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e8dcc0}iframe{position:fixed;inset:0;width:100vw;height:100vh;border:0;display:block}</style>
+</head><body>
+<script>
+// Mocks of a third map style, drawn on the REAL page: the map the app drew is recoloured in place, so each
+// is world 1 as it is, in the page's own chrome, with the key beside it.
+//   ?seed=1&lang=ko&variant=a|b|c|atlas|gloom|none&view=terrain|political&zoom=3
+//   a     sepia: the painted old-atlas look of the reference the reader showed (2026-10-16: an anime world
+//         map on burnt parchment — the sea is the paper, the land an ochre a step darker, raised off the sea
+//         by a shadow, forests dark brown clumps, mountains painted brown, every line and word in sepia ink,
+//         the page browning to its edges; palette sampled off the reference on a 50px grid)
+//   b     a with a third of each ground's own hue kept
+//   c     a + grid lines
+//   atlas a hand-tinted antique atlas: cream paper, the grounds as pale washes, the coast a heavy engraved
+//         line with its water lines, the realms washed in their colours
+//   gloom dark parchment, light lines (Azgaar's "gloom" family)
+//   none  the colour map as it is, with the bar's new control only
+const q = new URLSearchParams(location.search);
+const seed = Number(q.get('seed') || 1), lang = q.get('lang') || 'ko', variant = q.get('variant') || 'a', view = q.get('view') || 'terrain', zoom = Number(q.get('zoom') || 0);
+for (const k of Object.keys(localStorage)) if (k.startsWith('wm:')) localStorage.removeItem(k);
+localStorage.setItem('wm:lang', lang); localStorage.setItem('wm:hint', 'off');
+const f = document.createElement('iframe');
+f.src = '/map.html#seed=' + seed;
+document.body.appendChild(f);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+f.addEventListener('load', async () => {
+  const d = f.contentDocument;
+  await sleep(600);
+  if (view === 'political') { d.querySelector('.view-toggle button:nth-child(2)').click(); await sleep(600); }
+  const s = d.createElement('script');
+  s.type = 'module';
+  s.textContent = `
+    import { inkSlot } from '/src/ui/inkStyle.ts';
+    const variant = ${JSON.stringify(variant)}, zoom = ${zoom}, lang = ${JSON.stringify(lang)};
+    const ORIGINAL = { 1: '#e4e2d8', 2: '#7a9a8c', 3: '#a9c07f', 4: '#d6cf9b', 5: '#f0cb7c', 6: '#7cb586', 7: '#a3c9bd', 8: '#b4a896', 0: '#c9dae4' };
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const toHex = (r, g, b) => '#' + [r, g, b].map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+    const mix = (a, b, k) => { const A = hex(a), B = hex(b); return toHex(A[0] + (B[0] - A[0]) * k, A[1] + (B[1] - A[1]) * k, A[2] + (B[2] - A[2]) * k); };
+    const SEPIA_GROUND = { 1: '#c8be9a', 2: '#a4925e', 3: '#ab9657', 4: '#c2ae73', 5: '#d1bb80', 6: '#9d8a50', 7: '#a99a66', 8: '#a08a62' };
+    const THEMES = {
+      a: { sea: '#e2dabf', ink: '#2f2114', line: '#4a3418', town: '#4a3824', ground: SEPIA_GROUND, waterlines: false, shadow: true, grid: false,
+           marks: { leaf: ['#5e4a2a', '#6a5430', '#55402a'], needle: ['#4d3f26', '#574829', '#463a22'], treeLine: '#3a2a18', palm: '#4f3e22', lit: '#e3d7ad', shade: '#6a4a2a', peakLine: '#4a3520', hill: '#cdb985', hillLine: '#7a5a34', marsh: '#6b5a35', dune: '#8a6a3a', relief: '#3a2a16' },
+           vignette: ['#5a4526', '#3a2a16', 0.5], river: '#4e3a20', road: '#5a3a1e', seaRoute: '#6b5a3a', seaName: '#5a4a30', freePort: '#b08a3a', politicalFills: false },
+      atlas: { sea: '#ede6d0', ink: '#2b2218', line: '#2b2218', town: '#5a4a38', ground: Object.fromEntries(Object.entries(ORIGINAL).map(([k, c]) => [k, mix(c, '#f4eedc', 0.45)])), waterlines: true, shadow: false, grid: false,
+           marks: { leaf: ['#9fb07a', '#a9b983', '#93a56f'], needle: ['#7f9a86', '#8aa58f', '#75917c'], treeLine: '#3a2f22', palm: '#5a6e46', lit: '#f3ecd8', shade: '#7a6a52', peakLine: '#3a2f22', hill: '#ece2c8', hillLine: '#6a5a44', marsh: '#5a7a6a', dune: '#b89a5c', relief: '#6a5a44' },
+           vignette: ['#6b4f2a', '#6b4f2a', 0.16], river: '#4a6a8a', road: '#7a3a2a', seaRoute: '#4a6a8a', seaName: '#4a5a6a', freePort: '#d69a2c', politicalFills: true },
+      gloom: { sea: '#2b241e', ink: '#e8dcbd', line: '#d8c9a6', town: '#cdbf9e', ground: { 1: '#5d5244', 2: '#454031', 3: '#4c4832', 4: '#5f5439', 5: '#6b5b3d', 6: '#444b31', 7: '#4b5040', 8: '#584b3d' }, waterlines: false, shadow: false, grid: false,
+           marks: { leaf: ['#6f7a4e', '#7a8657', '#657246'], needle: ['#5c7362', '#67806c', '#526958'], treeLine: '#c9b995', palm: '#9fb08a', lit: '#8a7a60', shade: '#2a2219', peakLine: '#d8c9a6', hill: '#6a5c48', hillLine: '#c9b995', marsh: '#8aa390', dune: '#c9a86a', relief: '#120d08' },
+           vignette: ['#000000', '#000000', 0.55], river: '#9fb3b8', road: '#d9a37a', seaRoute: '#9fb3b8', seaName: '#9c927c', freePort: '#e0b04a', politicalFills: false },
+    };
+    THEMES.b = { ...THEMES.a, ground: Object.fromEntries(Object.entries(SEPIA_GROUND).map(([k, c]) => [k, mix(c, ORIGINAL[k], 0.3)])) };
+    THEMES.c = { ...THEMES.a, grid: true };
+    const T = THEMES[variant];
+    const sepiaWorld = (svg) => {
+      const SEA = T.sea, PAPER = T.sea, INK = T.ink;
+      // every exact colour the colour map writes, and what it becomes
+      const BY_VALUE = new Map([
+        ['#c9dae4', SEA], ['#d8e5ec', T.waterlines ? '#e6dfc9' : SEA], ['#f3ead2', PAPER], ['#ffffff', PAPER], ['#efe7d2', PAPER], ['#f4ecd8', PAPER],
+        ['#a9c0cf', '#cdc3a8'], ['#95b0c3', '#bdb294'], ['#819fb5', '#aa9d7e'],
+        ['#3c2f1c', INK], ['#2a2118', INK], ['#42341f', INK], ['#161009', INK], ['#4a3f2c', INK], ['#6b5d42', T.town], ['#5a5346', T.town],
+        ['#4a6373', T.line], ['#5b83a6', T.river], ['#3f5d78', T.seaName], ['#7a2a1a', T.road], ['#d69a2c', T.freePort], ['#3d2c08', INK],
+      ]);
+      for (const [bm, c] of Object.entries(ORIGINAL)) if (bm !== '0') BY_VALUE.set(c, T.ground[bm]);
+      const recolour = (root) => {
+        for (const el of root.querySelectorAll('*')) {
+          for (const attr of ['fill', 'stroke', 'stop-color']) {
+            const v = el.getAttribute(attr); if (!v) continue;
+            const to = BY_VALUE.get(v.toLowerCase()); if (to) el.setAttribute(attr, to);
+          }
+          if (el.tagName === 'text') { el.setAttribute('fill', el.classList.contains('city-town') ? T.town : INK); if (el.getAttribute('stroke')) el.setAttribute('stroke', PAPER); }
+        }
+      };
+      const paintMarks = (root) => {
+        const m = T.marks; let i = 0;
+        for (const t of root.querySelectorAll('.paint-tree')) { t.setAttribute('fill', (t.classList.contains('paint-conifer') ? m.needle : m.leaf)[i++ % 3]); t.setAttribute('stroke', m.treeLine); }
+        for (const p of root.querySelectorAll('.paint-palm')) p.setAttribute('stroke', m.palm);
+        for (const g of root.querySelectorAll('.paint-peak')) { const [lit, shade] = g.children; lit.setAttribute('fill', m.lit); lit.setAttribute('stroke', m.peakLine); shade.setAttribute('fill', m.shade); }
+        for (const h of root.querySelectorAll('.paint-hill')) { h.setAttribute('fill', m.hill); h.setAttribute('stroke', m.hillLine); }
+        for (const x of root.querySelectorAll('.paint-marsh')) x.setAttribute('stroke', m.marsh);
+        for (const x of root.querySelectorAll('.paint-dune')) x.setAttribute('fill', m.dune);
+        for (const s of root.querySelectorAll('.relief-shade .shade')) s.setAttribute('fill', m.relief);
+      };
+      if (svg.classList.contains('legend-sheet')) { paintMarks(svg); recolour(svg); return; }
+      svg.classList.add('sepia');
+      const W = svg.viewBox.baseVal.width, H = svg.viewBox.baseVal.height;
+      svg.querySelector(':scope > rect').setAttribute('fill', SEA);
+      if (!T.waterlines) svg.querySelector('.waterlines')?.remove();
+      const biomes = svg.querySelector('.biomes');
+      biomes.removeAttribute('opacity');
+      for (const p of biomes.children) p.setAttribute('fill', T.ground[Number(p.dataset.biome)]);
+      if (!T.politicalFills) { svg.querySelector('.relief-shade')?.removeAttribute('opacity'); svg.querySelector('.reliefs')?.removeAttribute('opacity'); }
+      const coast = svg.querySelector('.coastline');
+      if (T.shadow) {
+        // the land raised off the paper: the coast's shadow, drawn as the water lines were — bands under the
+        // land, set off to the south-east, so only the seaward half of each shows and most of it on the side
+        // the light does not reach. No filter: a filter on the land is rasterized again at every zoom and pan.
+        const shadow = document.createElementNS(svg.namespaceURI, 'g'); shadow.setAttribute('class', 'land-shadow'); shadow.setAttribute('transform', 'translate(1.3 1.7)');
+        for (const [w, o] of [[7, 0.10], [4.5, 0.14], [2.2, 0.22]]) { const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', coast.getAttribute('d')); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#3a2a16'); p.setAttribute('stroke-width', w); p.setAttribute('stroke-opacity', o); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round'); shadow.appendChild(p); }
+        biomes.before(shadow);
+      }
+      coast.setAttribute('stroke', T.line); coast.setAttribute('stroke-width', variant === 'atlas' ? '2.2' : '1.8');
+      for (const r of svg.querySelectorAll('.river')) { r.setAttribute('stroke', T.river); if (!T.politicalFills) r.setAttribute('stroke-width', (Number(r.getAttribute('stroke-width')) * 0.8).toFixed(1)); }
+      for (const r of svg.querySelectorAll('.road-casing')) r.setAttribute('stroke', PAPER);
+      for (const r of svg.querySelectorAll('.road')) r.setAttribute('stroke', T.road);
+      for (const r of svg.querySelectorAll('.sea-route')) r.setAttribute('stroke', T.seaRoute);
+      const slot = svg.querySelector('.political-slot');
+      if (!T.politicalFills) {
+        // the realms', the peoples' and the provinces' layer as the ink map draws it: no fills, dashed borders
+        if (slot && slot.querySelector('.territory, .culture-area, .province-fill')) inkSlot(slot, lang);
+        for (const h of svg.querySelectorAll('.ink-border-halo')) h.setAttribute('stroke', PAPER);
+        for (const b of svg.querySelectorAll('.border, .nation-border, .culture-border, .province-border')) b.setAttribute('stroke', INK);
+      } else {
+        // hand-tinted: the realms keep their washes, lighter
+        for (const p of svg.querySelectorAll('.territory, .culture-area, .province-fill')) p.setAttribute('fill-opacity', String(Number(p.getAttribute('fill-opacity') || 0.58) * 0.7));
+      }
+      const vig = svg.querySelector('radialGradient#wm-vignette');
+      if (vig) { const stops = vig.querySelectorAll('stop'); const last = stops[stops.length - 1]; last.setAttribute('stop-color', T.vignette[1]); last.setAttribute('stop-opacity', String(T.vignette[2])); for (const s of stops) if (s !== last) s.setAttribute('stop-color', T.vignette[0]); }
+      if (T.grid) {
+        const grid = document.createElementNS(svg.namespaceURI, 'g'); grid.setAttribute('class', 'grid');
+        let dd = ''; for (let x = 100; x < W; x += 100) dd += 'M' + x + ',0V' + H; for (let y = 100; y < H; y += 100) dd += 'M0,' + y + 'H' + W;
+        const p = document.createElementNS(svg.namespaceURI, 'path'); p.setAttribute('d', dd); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#3a2a16'); p.setAttribute('stroke-width', '0.5'); p.setAttribute('stroke-opacity', '0.22'); p.setAttribute('vector-effect', 'non-scaling-stroke');
+        grid.appendChild(p); slot.before(grid);
+      }
+      paintMarks(svg);
+      recolour(svg);
+      for (const t of svg.querySelectorAll('.region-label')) t.setAttribute('stroke-width', '3');
+    };
+    const d = document;
+    const svg = d.querySelector('svg.world');
+    if (variant !== 'none') { sepiaWorld(svg); const sheet = d.querySelector('.legend-sheet'); if (sheet) sepiaWorld(sheet); }
+    if (variant === 'gloom') { d.body.style.background = '#1e1915'; for (const el of d.querySelectorAll('#app, .stage, .map-side .fold, .timeline-strip, .controls')) el.style.background = '#2b241e'; for (const el of d.querySelectorAll('body, button, .fold-head, .city-list-item, .city-list-realm, .timeline-tick, .chronicle-caption, input, .seed-label')) el.style.color = '#e8dcbd'; }
+    // the bar's style control as it would stand: one group of three, in the ink toggle's place
+    const ink = d.querySelector('.ink-toggle');
+    const group = d.createElement('div'); group.className = 'view-toggle style-toggle world-only';
+    const words = lang === 'ko' ? ['컬러', variant === 'atlas' ? '고지도' : variant === 'gloom' ? '야간' : '세피아', '흑백'] : ['Colour', variant === 'atlas' ? 'Antique' : variant === 'gloom' ? 'Night' : 'Sepia', 'Ink'];
+    words.forEach((w, i) => { const b = d.createElement('button'); b.type = 'button'; b.textContent = w; b.setAttribute('aria-pressed', String(i === 1)); if (i === 1) b.classList.add('active'); group.appendChild(b); });
+    ink.replaceWith(group);
+    if (zoom) { const z = d.querySelectorAll('.map-zoom-controls button')[0]; for (let i = 1; i < zoom; i++) z.click(); }
+  `;
+  d.body.appendChild(s);
+});
+</script>
+</body></html>

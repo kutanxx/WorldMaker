@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>crop</title>
+<style>html,body{margin:0;overflow:hidden;background:#fff}img{position:absolute;left:0;top:0;display:block;image-rendering:auto}</style>
+</head><body>
+<script>
+// A magnified crop of a review screenshot: ?src=review/x.png&x=100&y=200 (&z=2 shows a DPR-2 shot at CSS size).
+// Shoot it with --window-size=w,h and --force-device-scale-factor=3 for a 3x look at that w x h region.
+const q = new URLSearchParams(location.search);
+const img = document.createElement('img');
+img.src = '/.claude/probes/out/' + (q.get('src') || '');
+const z = Number(q.get('z') || 1);
+img.onload = () => { img.style.width = (img.naturalWidth / z) + 'px'; img.style.height = (img.naturalHeight / z) + 'px'; document.title = 'ready'; };
+img.style.left = (-Number(q.get('x') || 0)) + 'px';
+img.style.top = (-Number(q.get('y') || 0)) + 'px';
+document.body.appendChild(img);
+</script></body></html>
